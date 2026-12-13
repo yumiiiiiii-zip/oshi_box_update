@@ -308,7 +308,7 @@
         </div>
       </div>
 
-      <!-- 場景 B：MEMORY STUDIO（隨機抽選本命語錄 + 手動即時編輯） -->
+      <!-- 場景 B：MEMORY STUDIO -->
       <div id="scene-studio" class="hidden">
         <div class="studio-grid">
           <div class="panel-box">
@@ -431,7 +431,6 @@
       yellow: { bgTop: "#54431D", bgBottom: "#382C11", main: "#E6B422", light: "#FFFBEB", border: "#9E780E", shadow: "#241B09" }
     };
 
-    // 20 句精選浪漫日文追星語錄庫（{OSHI} 會自動替換為本命名字）
     const OSHI_QUOTES_DB = [
       { jp: "{OSHI}と同じ時代に生まれてよかった ♡", zh: "慶幸自己生在與{OSHI}同一個時代 ♡" },
       { jp: "君と過ごしたこの瞬間がずっと宝物だよ ✧", zh: "和你一起度過的這一刻永遠都是寶物 ✧" },
@@ -481,14 +480,10 @@
 
     function previewTheme(key) { playBeep(660, 0.06); applyTheme(key); }
 
-    // ==========================================
-    // Y2K 8-bit 夢幻八音盒循環 BGM 與按鍵音效引擎
-    // ==========================================
     let audioCtx = null;
     let bgmTimer = null;
     let bgmStep = 0;
 
-    // 輕快夢幻 Y2K 八音盒旋律師（頻率 Hz，0 為休止符）
     const BGM_MELODY = [
       523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 0,
       587.33, 698.46, 880.00, 1174.66, 1046.50, 880.00, 783.99, 0,
@@ -518,7 +513,7 @@
             const now = audioCtx.currentTime;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = "triangle"; // 柔和八音盒音色，不刺耳
+            osc.type = "triangle";
             osc.frequency.setValueAtTime(freq, now);
             gain.gain.setValueAtTime(0.032, now);
             gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
@@ -558,11 +553,8 @@
       }
     }
 
-    // ==========================================
-    // 開場劇情與本命設定
-    // ==========================================
     function openStoryModal() {
-      startChiptuneBgm(); // 按下 START GAME 啟動夢幻八音盒 BGM
+      startChiptuneBgm();
       playBeep(620, 0.08);
       appState.storyStep = 1;
       renderStoryStep();
@@ -656,9 +648,6 @@
       if (scene === "cal") renderCalendarGrid();
     }
 
-    // ==========================================
-    // Pochi SVG 角色與自然情緒偵測
-    // ==========================================
     function detectMoodFromUserText(text) {
       const t = text || "";
       if (/累|難過|哭|痛|壓力|煩|加班|考試|生病|治癒|安慰|辛苦/.test(t)) return "COMFORT";
@@ -737,18 +726,20 @@
       document.getElementById("hud-pochi-mood").textContent = moodLabels[mood] || moodLabels.HAPPY;
     }
 
-    // ==========================================
-    // 精簡高效的雙語對話引擎（移除情緒標籤負擔 + Few-Shot 真朋友接話）
-    // ==========================================
+    // 強化版亂碼偵測：能抓出 sdxaksop[d 這類夾雜符號或鍵盤亂敲字串
     function isGibberishInput(text) {
       const t = (text || "").trim();
       if (!t) return true;
       if (/[\u4e00-\u9fff\u3040-\u309F\u30A0-\u30FF]/.test(t)) return false;
-      const letters = t.match(/[a-zA-Z]+/g);
+      // 檢查是否夾雜奇怪符號如 [ ] ; \ ` ~
+      if (/[\[\]\\;`~^|<>]/.test(t)) return true;
+      const letters = t.replace(/[^a-zA-Z]/g, "").toLowerCase();
       if (!letters) return true;
-      const joined = letters.join("").toLowerCase();
-      if (joined.length >= 4 && !/[aeiouy]/.test(joined)) return true;
-      if (/(.)\1{3,}/.test(joined)) return true;
+      if (letters.length >= 4 && !/[aeiouy]/.test(letters)) return true;
+      if (/(.)\1{2,}/.test(letters)) return true;
+      // 檢查母音比例過低（鍵盤亂敲常超過 75% 都是子音）
+      const vowels = (letters.match(/[aeiouy]/g) || []).length;
+      if (letters.length >= 5 && vowels / letters.length < 0.23) return true;
       return false;
     }
 
@@ -772,17 +763,18 @@
       if (jpParts.length) {
         return { jp: jpParts.join(" "), zh: "（ぽち正在努力翻譯中，再試一次看看喔！(｡•ㅅ•｡)）" };
       }
-      return { jp: "わわっ、うまく言葉にできなかったよ〜！(｡•ㅅ•｡)♡", zh: ans };
+      return { jp: "わわっ、確認メッセージが届いたよ！(｡•ㅅ•｡)♡", zh: ans };
     }
 
-    function getFallbackReply(prompt) {
+    function getFallbackReply(prompt, debugReason = "") {
+      const note = debugReason ? " [" + debugReason + "]" : "";
       if (/累|難過|辛苦|治癒/.test(prompt)) {
-        return "今日もお疲れさま！" + appState.oshiName + "もきっと応援してるよ (´；ω；`)|||今天也辛苦了！" + appState.oshiName + "一定也在為你加油喔 (´；ω；`)";
+        return "今日もお疲れさま！" + appState.oshiName + "もきっと応援してるよ (´；ω；`)|||今天也辛苦了！" + appState.oshiName + "一定也在為你加油喔 (´；ω；`)" + note;
       }
       if (/DM|泡泡|帥/.test(prompt)) {
-        return "えっ待って！！" + appState.oshiName + "最高すぎない！？(✧ω✧)♡|||咦等等！！" + appState.oshiName + "也太棒了吧！？(✧ω✧)♡";
+        return "えっ待って！！" + appState.oshiName + "最高すぎない！？(✧ω✧)♡|||咦等等！！" + appState.oshiName + "也太棒了吧！？(✧ω✧)♡" + note;
       }
-      return "うんうん、わかるよ！今日も" + appState.oshiName + "と一緒に頑張ろうね (｡•ㅅ•｡)♡|||嗯嗯，我懂！今天也和" + appState.oshiName + "一起加油吧 (｡•ㅅ•｡)♡";
+      return "うんうん、わかるよ！今日も" + appState.oshiName + "と一緒に頑張ろうね (｡•ㅅ•｡)♡|||嗯嗯，我懂！今天也和" + appState.oshiName + "一起加油吧 (｡•ㅅ•｡)♡" + note;
     }
 
     async function callBackendPochi(userText) {
@@ -795,11 +787,10 @@
         return silly[Math.floor(Date.now() / 1000) % silly.length];
       }
 
-      // 精簡規則 + Few-Shot 範例：先針對使用者說的事情接話，再自然帶到本命
       const sysPrompt =
         "あなたはユーザーの親友である子犬の妖精「ポチ」です。ユーザーの推しは「" + appState.oshiName + "」です。\n" +
         "【会話のコツ】\n" +
-        "1. まずユーザーが言った具体的な出来事（仕事、試験、食事、天気、推し活など）にしっかり共感・反応してから、自然に推しの話につなげること。\n" +
+        "1. まずユーザーが言った具体的な出来事（仕事、試験、食事、写真、投稿など）にしっかり共感・反応してから、自然に推しの話につなげること。\n" +
         "2. 出力形式は必ず「日本語の返事（1〜2文）|||繁体字中国語の翻訳（台湾の自然な口調）」の1行のみにする。\n" +
         "【会話例】\n" +
         "ユーザー：今天午餐吃了超好吃的拉麵！\n" +
@@ -824,13 +815,34 @@
             temperature: 0.75
           })
         });
-        const data = await res.json();
-        const ans = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content ? data.choices[0].message.content.trim() : "";
-        if (!ans) return getFallbackReply(userText);
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          // 若 Worker 直接回傳純文字而非 JSON
+          if (rawText && rawText.trim().length > 2 && !rawText.includes("<html")) {
+            const p = splitBilingualCleanly(rawText.trim());
+            return p.jp + "|||" + p.zh;
+          }
+          return getFallbackReply(userText, "非JSON回應");
+        }
+
+        // 自動相容各種 Worker 回傳格式（Groq 原生 choices / 自訂 reply / response / text）
+        const ans =
+          (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) ||
+          (data && (data.reply || data.response || data.text || data.content || data.output)) ||
+          "";
+
+        if (!ans) {
+          const errDetail = (data && data.error && (data.error.message || JSON.stringify(data.error))) || ("HTTP " + res.status + " 空回應");
+          return getFallbackReply(userText, errDetail);
+        }
+
         const parsed = splitBilingualCleanly(ans);
         return parsed.jp + "|||" + parsed.zh;
       } catch (e) {
-        return getFallbackReply(userText);
+        return getFallbackReply(userText, "連線異常: " + e.message);
       }
     }
 
@@ -865,7 +877,7 @@
     }
 
     // ==========================================
-    // MEMORY STUDIO（隨機抽推し日文語錄 + 手動即時輸入修改）
+    // MEMORY STUDIO
     // ==========================================
     function pickRandomOshiQuote(silent = false) {
       if (!silent) playBeep(720, 0.07);
@@ -903,7 +915,6 @@
           '<div style="font-weight:bold; margin-bottom:4px;">' + text + '</div>' +
           '<div style="font-size:12px; color:#6B5B8C;">（已套用你的自訂卡片文字 ✎）</div>';
       } else {
-        // 清空時恢復目前隨機抽到的語錄
         const idx = appState.lastQuoteIdx >= 0 ? appState.lastQuoteIdx : 0;
         const item = OSHI_QUOTES_DB[idx];
         appState.studioQuoteJp = item.jp.replace(/\{OSHI\}/g, appState.oshiName);
@@ -1125,7 +1136,7 @@
     }
 
     // ==========================================
-    // MEMORY CALENDAR 日曆牆與成就
+    // MEMORY CALENDAR
     // ==========================================
     let selectedDateKey = "";
 
