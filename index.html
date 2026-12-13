@@ -110,8 +110,6 @@
     .pochi-avatar-wrap { display: flex; flex-direction: column; align-items: center; padding: 8px 0 14px 0; }
     .pochi-idle { animation: floatIdle 2.6s ease-in-out infinite; }
     @keyframes floatIdle { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
-    .pochi-talk { animation: bounceTalk 0.3s ease-in-out 4; }
-    @keyframes bounceTalk { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.07); } }
     .rpg-dialogue-box {
       background: #1E182E; color: #FFFFFF; border: 3px solid var(--theme-border);
       box-shadow: inset 0 0 0 2px #FFFFFF; padding: 14px 16px; position: relative; margin-top: 6px;
@@ -265,12 +263,12 @@
         <button class="nav-tab" onclick="reopenSetup()" title="設定本命資料">[ ⚙ ]</button>
       </div>
 
-      <!-- 場景 A：POCHI ROOM -->
+      <!-- 場景 A：POCHI ROOM（純淨對話版，已移除所有情緒偵測） -->
       <div id="scene-pochi">
         <div class="pochi-stage">
           <div class="stage-hud">
             <span class="hud-pill" id="hud-oshi-lv">LV.99 OSHI FAN</span>
-            <span class="hud-pill" id="hud-pochi-mood">MOOD // CHILLING (U・x・U)</span>
+            <span class="hud-pill">POCHI_CHAT // ONLINE (U・x・U)</span>
           </div>
 
           <div class="pochi-avatar-wrap">
@@ -283,7 +281,7 @@
             <div id="npc-jp-text" style="font-size:16px; line-height:1.6; margin-top:4px;">
               いつでも話しかけてね！今日の推し活どうだった？(｡•ㅅ•｡)♡ <span>▼</span>
             </div>
-            <details style="margin-top:6px; cursor:pointer;">
+            <details style="margin-top:6px; cursor:pointer;" open>
               <summary style="color:#B8A9D9; font-size:12px;">[ ▸ 查看翻譯 / TRANSLATE ]</summary>
               <div id="npc-zh-text" style="margin-top:4px; font-size:13px; color:#E8E0FA;">
                 隨時都可以跟我聊天喔！今天的追星日常怎麼樣呀？(｡•ㅅ•｡)♡
@@ -344,11 +342,9 @@
 
           <div class="panel-box">
             <div class="panel-title">[ 02 ] 應援語錄與自訂文字</div>
-
             <button class="retro-btn primary" style="width:100%; margin-bottom:12px;" onclick="pickRandomOshiQuote()">
               🎲 隨機產生推し日文語錄
             </button>
-
             <div style="background:var(--theme-light); border:2px solid var(--theme-border); padding:10px; font-size:13px; line-height:1.6; margin-bottom:14px;">
               <div style="font-weight:bold; color:var(--theme-border); margin-bottom:4px;">✦ 目前卡片文案：</div>
               <div id="studio-quote-display">
@@ -356,11 +352,9 @@
                 <div style="font-size:12px; color:#6B5B8C;">譯：和你一起度過的這一刻永遠都是寶物 ✧</div>
               </div>
             </div>
-
             <label style="font-size:13px; font-weight:bold;">✏️ 手動自訂卡片文字（即時同步）：</label>
             <textarea id="studio-custom-text" rows="3" class="retro-input" placeholder="不喜歡隨機句子？直接打字修改卡片上的文字..." oninput="handleCustomQuoteInput(this.value)"></textarea>
-
-            <div id="studio-pochi-comment" style="font-size:12px; color:#6B5B8C; line-height:1.6;">
+            <div style="font-size:12px; color:#6B5B8C; line-height:1.6;">
               (U・x・U) 按「隨機產生」可抽浪漫日文短句，或直接在上方輸入框打出你想寫的話喔！
             </div>
           </div>
@@ -370,7 +364,6 @@
       <!-- 場景 C：MEMORY CALENDAR -->
       <div id="scene-cal" class="hidden">
         <div class="ach-bar" id="achievement-bar"></div>
-
         <div class="cal-layout">
           <div class="panel-box">
             <div class="panel-title">[ + ] 收藏這一天</div>
@@ -388,15 +381,11 @@
                 <select id="cal-day" class="retro-select"></select>
               </div>
             </div>
-
             <label style="font-size:12px;">選擇照片：</label>
             <input type="file" id="cal-file-input" accept="image/*" class="retro-input" style="font-size:12px; padding:6px;" />
-
             <label style="font-size:12px;">當日小備註：</label>
             <input type="text" id="cal-note-input" class="retro-input" placeholder="例：見面會神席！" />
-
             <button class="retro-btn primary" style="width:100%;" onclick="addCalendarPhoto()">♡ 收藏到這一天</button>
-
             <div id="cal-pochi-praise" class="cal-praise-box">
               (U・x・U) 每天貼一張本命照片，把日曆填滿吧！(｡•ㅅ•｡)♡
             </div>
@@ -464,7 +453,6 @@
       studioImageObj: null,
       studioQuoteJp: "君と過ごしたこの瞬間がずっと宝物だよ ✧",
       studioQuoteZh: "和你一起度過的這一刻永遠都是寶物 ✧",
-      stampAngle: -5,
       lastQuoteIdx: -1
     };
 
@@ -629,7 +617,7 @@
 
       document.getElementById("console-titlebar-text").textContent = "♡ OSHI_BOX.exe / " + appState.oshiName + " の 推し活手帳";
       document.getElementById("hud-oshi-lv").textContent = "LV.99 " + appState.oshiName + " FAN";
-      renderPochiSvg("HAPPY", false);
+      renderStaticPochiSvg();
       initCalendarControls();
       renderCalendarGrid();
       pickRandomOshiQuote(true);
@@ -645,52 +633,10 @@
       if (scene === "cal") renderCalendarGrid();
     }
 
-    function detectMoodFromUserText(text) {
-      const t = text || "";
-      if (/累|難過|哭|痛|壓力|煩|加班|考試|生病|治癒|安慰|辛苦/.test(t)) return "COMFORT";
-      if (/DM|泡泡|搶到|神席|見面|演唱會|帥|瘋|尖叫|開心|超棒|中獎|心臟/.test(t)) return "HYPE";
-      return "HAPPY";
-    }
-
-    function renderPochiSvg(mood = "HAPPY", talking = false) {
+    // 固定可愛外觀（無情緒判斷邏輯）
+    function renderStaticPochiSvg() {
       const container = document.getElementById("pochi-svg-container");
-      container.className = talking ? "pochi-talk" : "pochi-idle";
-      if (talking) setTimeout(() => { container.className = "pochi-idle"; }, 1300);
-
       const ribbonColor = (THEMES[appState.themeKey] || THEMES.purple).main;
-
-      let eyes =
-        '<circle cx="48" cy="56" r="5.2" fill="#2B233D"/>' +
-        '<circle cx="46.2" cy="54" r="2.1" fill="#FFFFFF"/>' +
-        '<circle cx="50" cy="57.5" r="1" fill="#FFFFFF"/>' +
-        '<circle cx="76" cy="56" r="5.2" fill="#2B233D"/>' +
-        '<circle cx="74.2" cy="54" r="2.1" fill="#FFFFFF"/>' +
-        '<circle cx="78" cy="57.5" r="1" fill="#FFFFFF"/>';
-      let mouth =
-        '<path d="M55 68 Q62 74 62 67 Q62 74 69 68" fill="none" stroke="#2B233D" stroke-width="2.8" stroke-linecap="round"/>' +
-        '<path d="M59 71 Q62 78 65 71" fill="#FF85A1" stroke="#2B233D" stroke-width="1.8"/>';
-      let extra =
-        '<path d="M92 34 L94 39 L99 41 L94 43 L92 48 L90 43 L85 41 L90 39 Z" fill="#FFE066" stroke="#2B233D" stroke-width="1.4"/>';
-
-      if (mood === "HYPE") {
-        eyes =
-          '<polygon points="48,48 50,53 56,53 51,57 53,62 48,59 43,62 45,57 40,53 46,53" fill="#FFD166" stroke="#2B233D" stroke-width="1.5"/>' +
-          '<polygon points="76,48 78,53 84,53 79,57 81,62 76,59 71,62 73,57 68,53 74,53" fill="#FFD166" stroke="#2B233D" stroke-width="1.5"/>';
-        mouth =
-          '<path d="M54 67 Q62 80 70 67 Z" fill="#FF6B8B" stroke="#2B233D" stroke-width="2.4"/>';
-        extra =
-          '<text x="86" y="42" font-size="16" fill="#FF5C9C" font-weight="bold">♡</text>' +
-          '<text x="22" y="44" font-size="14" fill="#FFD166" font-weight="bold">✧</text>';
-      } else if (mood === "COMFORT") {
-        eyes =
-          '<path d="M42 56 Q48 51 54 56" fill="none" stroke="#2B233D" stroke-width="3" stroke-linecap="round"/>' +
-          '<path d="M70 56 Q76 51 82 56" fill="none" stroke="#2B233D" stroke-width="3" stroke-linecap="round"/>';
-        mouth =
-          '<path d="M57 69 Q62 74 67 69" fill="none" stroke="#2B233D" stroke-width="2.6" stroke-linecap="round"/>';
-        extra =
-          '<text x="85" y="42" font-size="15" fill="#FF7BA9">♥</text>';
-      }
-
       container.innerHTML =
         '<svg width="124" height="114" viewBox="0 0 124 114" xmlns="http://www.w3.org/2000/svg">' +
           '<ellipse cx="32" cy="54" rx="11" ry="22" transform="rotate(-18 32 54)" fill="#FFFDF9" stroke="#2B233D" stroke-width="3.2"/>' +
@@ -701,11 +647,17 @@
           '<polygon points="62,28 50,21 50,35" fill="' + ribbonColor + '" stroke="#2B233D" stroke-width="2.2"/>' +
           '<polygon points="62,28 74,21 74,35" fill="' + ribbonColor + '" stroke="#2B233D" stroke-width="2.2"/>' +
           '<circle cx="62" cy="28" r="4" fill="#FFE066" stroke="#2B233D" stroke-width="2"/>' +
-          eyes + mouth + extra +
+          '<circle cx="48" cy="56" r="5.2" fill="#2B233D"/>' +
+          '<circle cx="46.2" cy="54" r="2.1" fill="#FFFFFF"/>' +
+          '<circle cx="76" cy="56" r="5.2" fill="#2B233D"/>' +
+          '<circle cx="74.2" cy="54" r="2.1" fill="#FFFFFF"/>' +
+          '<path d="M55 68 Q62 74 62 67 Q62 74 69 68" fill="none" stroke="#2B233D" stroke-width="2.8" stroke-linecap="round"/>' +
+          '<path d="M59 71 Q62 78 65 71" fill="#FF85A1" stroke="#2B233D" stroke-width="1.8"/>' +
+          '<path d="M92 34 L94 39 L99 41 L94 43 L92 48 L90 43 L85 41 L90 39 Z" fill="#FFE066" stroke="#2B233D" stroke-width="1.4"/>' +
         '</svg>';
     }
 
-    // ===== 雙語解析防重複核心邏輯 =====
+    // ===== 雙語解析與防重複核心 =====
     function hasJapaneseKana(str) {
       return /[\u3040-\u309F\u30A0-\u30FF]/.test(str || "");
     }
@@ -718,22 +670,22 @@
         if (!hasJapaneseKana(p1) && hasJapaneseKana(p2)) {
           [p1, p2] = [p2, p1];
         }
-        // 若兩邊完全一樣或無第二段，不重複顯示兩遍
+        // 若模型仍重複輸出兩段相同文字，只顯示一次，絕不重複括號
         if (!p2 || p1 === p2) {
           return {
             jp: p1,
             zh: "（這次 Pochi 直接用中文回覆你囉！(｡•ㅅ•｡)♡）",
-            isDuplicate: true
+            singleOnly: true
           };
         }
-        return { jp: p1, zh: p2, isDuplicate: false };
+        return { jp: p1, zh: p2, singleOnly: false };
       }
       return {
         jp: ans,
         zh: hasJapaneseKana(ans)
-          ? "（系統提示：本次回覆未附帶中文翻譯）"
+          ? "（本次未附帶中文翻譯）"
           : "（這次 Pochi 直接用中文回覆你囉！(｡•ㅅ•｡)♡）",
-        isDuplicate: true
+        singleOnly: true
       };
     }
 
@@ -767,35 +719,36 @@
       inputEl.value = "";
       appendChatLog("YOU", text);
 
-      const mood = detectMoodFromUserText(text);
-      document.getElementById("hud-pochi-mood").textContent = "MOOD // " + mood + " (U・x・U)";
-      renderPochiSvg(mood, true);
-
       const jpEl = document.getElementById("npc-jp-text");
       const zhEl = document.getElementById("npc-zh-text");
       jpEl.innerHTML = "うーん、考え中だよ…(｡•ㅅ•｡) <span>▼</span>";
       zhEl.textContent = "思考回覆中…";
 
+      const oshi = appState.oshiName;
       const sysPrompt =
-        "あなたはユーザーのオタク友達「ポチ（Pochi）」です。ユーザーの推し（本命）の名前は「" + appState.oshiName + "」です。" +
-        "明るく親しみやすい口調で、可愛い顔文字（(✧ω✧)♡、(｡•ㅅ•｡)♡、(U・x・U) など）を使って返事をしてください。\n" +
-        "【絶対ルール】必ず以下の形式で出力すること：\n" +
-        "日本語の返事 ||| 台湾の繁体字中国語翻訳\n" +
-        "・左側は必ず自然な日本語のみ（中国語禁止）。\n" +
-        "・右側は左側の日本語を自然な台湾の繁体字中国語に翻訳したもののみ。\n" +
-        "・前置きや説明は一切書かないこと。";
+        "あなたは日本のオタク友達妖精「ポチ（Pochi）」です。ユーザーの推し（本命）の名前は「" + oshi + "」です。\n" +
+        "【最重要ルール】\n" +
+        "必ず「日本語の返事 ||| 台湾の繁体字中国語翻訳」の形式で1行で出力してください。\n" +
+        "1. 左側（|||の前）は絶対に自然な日本語（ひらがな・カタカナ・漢字）のみを書くこと。中国語は絶対禁止。\n" +
+        "2. 右側（|||の後）は左側の日本語を台湾の繁体字中国語（繁體中文・台灣用語、簡体字禁止）に訳したもののみを書くこと。\n" +
+        "3. 可愛い顔文字（(✧ω✧)♡、(｡•ㅅ•｡)♡、(U・x・U)）を使うこと。";
+
+      // 加入標準雙語示範，強制模型學會「左日文 ||| 右繁體中文」格式
+      const messagesPayload = [
+        { role: "system", content: sysPrompt },
+        { role: "user", content: "今天好累喔想見推" },
+        { role: "assistant", content: "お疲れさま〜！！毎日頑張ってるね、きっと" + oshi + "も応援してるよ！(｡•ㅅ•｡)♡ ||| 辛苦啦～！！你每天都很努力呢，" + oshi + "一定也在為你加油喔！(｡•ㅅ•｡)♡" },
+        ...appState.chatHistory.slice(-6),
+        { role: "user", content: text }
+      ];
 
       appState.chatHistory.push({ role: "user", content: text });
-      const recentMsgs = [
-        { role: "system", content: sysPrompt },
-        ...appState.chatHistory.slice(-8)
-      ];
 
       try {
         const res = await fetch(WORKER_API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: recentMsgs, temperature: 0.8 })
+          body: JSON.stringify({ messages: messagesPayload, temperature: 0.75 })
         });
         const data = await res.json();
         if (!res.ok || data.error) {
@@ -809,7 +762,7 @@
         jpEl.innerHTML = parsed.jp + " <span>▼</span>";
         zhEl.textContent = parsed.zh;
 
-        const logLine = parsed.isDuplicate ? parsed.jp : (parsed.jp + " （" + parsed.zh + "）");
+        const logLine = parsed.singleOnly ? parsed.jp : (parsed.jp + " （" + parsed.zh + "）");
         appendChatLog("POCHI", logLine);
         playBeep(880, 0.08);
       } catch (err) {
@@ -832,14 +785,11 @@
     function pickRandomOshiQuote(silent = false) {
       if (!silent) playBeep(740, 0.06);
       let idx = Math.floor(Math.random() * OSHI_QUOTES_DB.length);
-      if (idx === appState.lastQuoteIdx && OSHI_QUOTES_DB.length > 1) {
-        idx = (idx + 1) % OSHI_QUOTES_DB.length;
-      }
+      if (idx === appState.lastQuoteIdx && OSHI_QUOTES_DB.length > 1) idx = (idx + 1) % OSHI_QUOTES_DB.length;
       appState.lastQuoteIdx = idx;
       const item = OSHI_QUOTES_DB[idx];
       appState.studioQuoteJp = item.jp.replace(/\{OSHI\}/g, appState.oshiName);
       appState.studioQuoteZh = item.zh.replace(/\{OSHI\}/g, appState.oshiName);
-      appState.stampAngle = (Math.random() * 10 - 5);
 
       document.getElementById("studio-custom-text").value = "";
       document.getElementById("studio-quote-display").innerHTML =
@@ -852,13 +802,8 @@
 
     function handleCustomQuoteInput(val) {
       const trimmed = val.trim();
-      if (trimmed) {
-        appState.studioQuoteJp = trimmed;
-        appState.studioQuoteZh = "自訂應援小語 ✧";
-      } else {
-        appState.studioQuoteJp = "君と過ごしたこの瞬間がずっと宝物だよ ✧";
-        appState.studioQuoteZh = "和你一起度過的這一刻永遠都是寶物 ✧";
-      }
+      appState.studioQuoteJp = trimmed || "君と過ごしたこの瞬間がずっと宝物だよ ✧";
+      appState.studioQuoteZh = trimmed ? "自訂應援小語 ✧" : "和你一起度過的這一刻永遠都是寶物 ✧";
       document.getElementById("studio-quote-display").innerHTML =
         '<div style="font-weight:bold; margin-bottom:4px;">' + appState.studioQuoteJp + '</div>' +
         '<div style="font-size:12px; color:#6B5B8C;">譯：' + appState.studioQuoteZh + '</div>';
@@ -872,11 +817,7 @@
       const reader = new FileReader();
       reader.onload = ev => {
         const img = new Image();
-        img.onload = () => {
-          appState.studioImageObj = img;
-          playBeep(820, 0.08);
-          renderCollageCanvas();
-        };
+        img.onload = () => { appState.studioImageObj = img; playBeep(820, 0.08); renderCollageCanvas(); };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
@@ -890,9 +831,7 @@
         ctx.drawImage(img, 0, 0, 24, 24);
         const d = ctx.getImageData(0, 0, 24, 24).data;
         let r = 0, g = 0, b = 0, count = 0;
-        for (let i = 0; i < d.length; i += 4) {
-          r += d[i]; g += d[i + 1]; b += d[i + 2]; count++;
-        }
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; count++; }
         return "rgb(" + Math.round(r / count) + "," + Math.round(g / count) + "," + Math.round(b / count) + ")";
       } catch (e) {
         return (THEMES[appState.themeKey] || THEMES.purple).main;
@@ -907,7 +846,6 @@
       const tpl = document.getElementById("studio-template").value;
       const autoColor = document.getElementById("studio-auto-color").checked;
       const keepRatio = document.getElementById("studio-keep-ratio").checked;
-
       const theme = THEMES[appState.themeKey] || THEMES.purple;
       const accent = (autoColor && appState.studioImageObj) ? extractDominantColor(appState.studioImageObj) : theme.main;
 
@@ -926,14 +864,12 @@
       ctx.lineWidth = 10;
       ctx.strokeRect(20, 20, W - 40, H - 40);
 
-      // 頂部標題
       ctx.fillStyle = accent;
       ctx.fillRect(42, 42, W - 84, 58);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 26px 'DotGothic16', monospace";
       ctx.fillText("♡ OSHI_BOX // " + appState.oshiName, 62, 80);
 
-      // 照片框區域
       const px = 60, py = 126, pw = W - 120, ph = 560;
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(px - 10, py - 10, pw + 20, ph + 20);
@@ -962,7 +898,6 @@
         ctx.textAlign = "left";
       }
 
-      // 底部語錄區
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(50, 725, W - 100, 175);
       ctx.strokeStyle = theme.border;
@@ -981,8 +916,7 @@
 
       ctx.fillStyle = "#7A6E94";
       ctx.font = "18px 'DotGothic16', monospace";
-      const todayStr = new Date().toISOString().slice(0, 10);
-      ctx.fillText("DATE: " + todayStr + "   ★ ARCHIVED BY POCHI", 74, 875);
+      ctx.fillText("DATE: " + new Date().toISOString().slice(0, 10) + "   ★ ARCHIVED BY POCHI", 74, 875);
     }
 
     function downloadCanvas(canvasId, filename) {
@@ -1036,9 +970,7 @@
       ];
 
       document.getElementById("achievement-bar").innerHTML = list.map(a =>
-        '<div class="ach-card ' + (a.ok ? "unlocked" : "") + '">' +
-          '<strong>' + a.title + '</strong><br>' + a.desc +
-        '</div>'
+        '<div class="ach-card ' + (a.ok ? "unlocked" : "") + '"><strong>' + a.title + '</strong><br>' + a.desc + '</div>'
       ).join("");
     }
 
@@ -1072,7 +1004,6 @@
         cell.innerHTML = inner;
         grid.appendChild(cell);
       }
-
       renderDayAlbum();
     }
 
@@ -1093,10 +1024,7 @@
     function addCalendarPhoto() {
       const fileInput = document.getElementById("cal-file-input");
       const file = fileInput.files?.[0];
-      if (!file) {
-        alert("請先選擇一張要收藏的照片喔！");
-        return;
-      }
+      if (!file) { alert("請先選擇一張要收藏的照片喔！"); return; }
       const y = parseInt(document.getElementById("cal-year").value, 10);
       const m = parseInt(document.getElementById("cal-month").value, 10);
       const d = parseInt(document.getElementById("cal-day").value, 10);
@@ -1107,16 +1035,11 @@
       reader.onload = ev => {
         if (!appState.calData[key]) appState.calData[key] = [];
         appState.calData[key].push({ img: ev.target.result, note: note });
-        try {
-          localStorage.setItem("oshi_cal_data", JSON.stringify(appState.calData));
-        } catch (e) {
-          alert("瀏覽器儲存空間已滿，建議先下載月曆海報保存！");
-        }
+        try { localStorage.setItem("oshi_cal_data", JSON.stringify(appState.calData)); } catch (e) {}
         appState.selectedDateKey = key;
         fileInput.value = "";
         document.getElementById("cal-note-input").value = "";
-        document.getElementById("cal-pochi-praise").textContent =
-          "わあ〜！！" + key + " の思い出を保存したよ！最高すぎる！(✧ω✧)♡";
+        document.getElementById("cal-pochi-praise").textContent = "わあ〜！！" + key + " の思い出を保存したよ！最高すぎる！(✧ω✧)♡";
         playBeep(880, 0.08);
         renderCalendarGrid();
       };
