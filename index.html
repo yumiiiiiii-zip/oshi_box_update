@@ -460,6 +460,7 @@
       storyStep: 1,
       chatHistory: [],
       calData: JSON.parse(localStorage.getItem("oshi_cal_data") || "{}"),
+      selectedDateKey: "",
       studioImageObj: null,
       studioQuoteJp: "君と過ごしたこの瞬間がずっと宝物だよ ✧",
       studioQuoteZh: "和你一起度過的這一刻永遠都是寶物 ✧",
@@ -492,12 +493,8 @@
     ];
 
     function initAudioContext() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
     function startChiptuneBgm() {
@@ -677,173 +674,83 @@
 
       if (mood === "HYPE") {
         eyes =
-          '<polygon points="48,48 50.2,54 56.5,54 51.3,57.5 53.2,63.5 48,59.8 42.8,63.5 44.7,57.5 39.5,54 45.8,54" fill="#FFD43B" stroke="#2B233D" stroke-width="1.6"/>' +
-          '<polygon points="76,48 78.2,54 84.5,54 79.3,57.5 81.2,63.5 76,59.8 70.8,63.5 72.7,57.5 67.5,54 73.8,54" fill="#FFD43B" stroke="#2B233D" stroke-width="1.6"/>';
-        mouth = '<path d="M54 67 Q62 81 70 67 Z" fill="#FF7A9C" stroke="#2B233D" stroke-width="2.4"/>';
+          '<polygon points="48,48 50,53 56,53 51,57 53,62 48,59 43,62 45,57 40,53 46,53" fill="#FFD166" stroke="#2B233D" stroke-width="1.5"/>' +
+          '<polygon points="76,48 78,53 84,53 79,57 81,62 76,59 71,62 73,57 68,53 74,53" fill="#FFD166" stroke="#2B233D" stroke-width="1.5"/>';
+        mouth =
+          '<path d="M54 67 Q62 80 70 67 Z" fill="#FF6B8B" stroke="#2B233D" stroke-width="2.4"/>';
         extra =
-          '<path d="M94 32 C94 28 99 28 99 32 C99 36 94 39 94 39 C94 39 89 36 89 32 C89 28 94 28 94 32 Z" fill="#FF5E7E" stroke="#2B233D" stroke-width="1.6"/>' +
-          '<path d="M27 36 C27 33 31 33 31 36 C31 39 27 41 27 41 C27 41 23 39 23 36 C23 33 27 33 27 36 Z" fill="#FF85A1" stroke="#2B233D" stroke-width="1.5"/>';
+          '<text x="86" y="42" font-size="16" fill="#FF5C9C" font-weight="bold">♡</text>' +
+          '<text x="22" y="44" font-size="14" fill="#FFD166" font-weight="bold">✧</text>';
       } else if (mood === "COMFORT") {
         eyes =
-          '<path d="M41 51 L51 54" stroke="#2B233D" stroke-width="2.6" stroke-linecap="round"/>' +
-          '<path d="M83 51 L73 54" stroke="#2B233D" stroke-width="2.6" stroke-linecap="round"/>' +
-          '<circle cx="48" cy="58" r="4.8" fill="#2B233D"/><circle cx="46.5" cy="56.2" r="1.8" fill="#FFFFFF"/>' +
-          '<circle cx="76" cy="58" r="4.8" fill="#2B233D"/><circle cx="74.5" cy="56.2" r="1.8" fill="#FFFFFF"/>' +
-          '<ellipse cx="40" cy="63" rx="2.4" ry="4" fill="#74B9FF"/><ellipse cx="84" cy="63" rx="2.4" ry="4" fill="#74B9FF"/>';
-        mouth = '<path d="M55 71 Q58.5 67 62 71 Q65.5 67 69 71" fill="none" stroke="#2B233D" stroke-width="2.6" stroke-linecap="round"/>';
+          '<path d="M42 56 Q48 51 54 56" fill="none" stroke="#2B233D" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M70 56 Q76 51 82 56" fill="none" stroke="#2B233D" stroke-width="3" stroke-linecap="round"/>';
+        mouth =
+          '<path d="M57 69 Q62 74 67 69" fill="none" stroke="#2B233D" stroke-width="2.6" stroke-linecap="round"/>';
+        extra =
+          '<text x="85" y="42" font-size="15" fill="#FF7BA9">♥</text>';
       }
 
       container.innerHTML =
-        '<svg width="134" height="128" viewBox="0 0 124 120">' +
-          '<path d="M86 92 Q103 82 98 98 Q93 105 84 99" fill="#FFFDF9" stroke="#2B233D" stroke-width="3.8" stroke-linecap="round"/>' +
-          '<ellipse cx="62" cy="92" rx="24" ry="18" fill="#FFFDF9" stroke="#2B233D" stroke-width="4"/>' +
-          '<path d="M33 42 C12 36, 8 76, 28 78 C36 78, 37 64, 35 52" fill="#FFFDF9" stroke="#2B233D" stroke-width="4.2" stroke-linecap="round"/>' +
-          '<path d="M28 49 C18 47, 16 68, 26 70" fill="#FFD6E0" opacity="0.8"/>' +
-          '<path d="M91 42 C112 36, 116 76, 96 78 C88 78, 87 64, 89 52" fill="#FFFDF9" stroke="#2B233D" stroke-width="4.2" stroke-linecap="round"/>' +
-          '<path d="M96 49 C106 47, 108 68, 98 70" fill="#FFD6E0" opacity="0.8"/>' +
-          '<ellipse cx="62" cy="58" rx="35" ry="30" fill="#FFFDF9" stroke="#2B233D" stroke-width="4.2"/>' +
-          '<path d="M56 29 Q60 17 65 28 Q70 20 71 30" fill="none" stroke="#2B233D" stroke-width="3.2" stroke-linecap="round"/>' +
-          eyes +
-          '<ellipse cx="38" cy="63" rx="6.5" ry="3.8" fill="#FF9EB5" opacity="0.8"/>' +
-          '<ellipse cx="86" cy="63" rx="6.5" ry="3.8" fill="#FF9EB5" opacity="0.8"/>' +
-          '<ellipse cx="62" cy="62" rx="4.2" ry="2.8" fill="#2B233D"/>' +
-          mouth +
-          '<polygon points="62,84 51,78 51,90" fill="' + ribbonColor + '" stroke="#2B233D" stroke-width="2.4" stroke-linejoin="round"/>' +
-          '<polygon points="62,84 73,78 73,90" fill="' + ribbonColor + '" stroke="#2B233D" stroke-width="2.4" stroke-linejoin="round"/>' +
-          '<circle cx="62" cy="84" r="3.5" fill="#FFFDF9" stroke="#2B233D" stroke-width="2"/>' +
-          '<ellipse cx="44" cy="89" rx="6.5" ry="5.5" fill="#FFFDF9" stroke="#2B233D" stroke-width="3"/>' +
-          '<circle cx="44" cy="89" r="2" fill="#FFB3C6"/>' +
-          '<ellipse cx="80" cy="89" rx="6.5" ry="5.5" fill="#FFFDF9" stroke="#2B233D" stroke-width="3"/>' +
-          '<circle cx="80" cy="89" r="2" fill="#FFB3C6"/>' +
-          extra +
+        '<svg width="124" height="114" viewBox="0 0 124 114" xmlns="http://www.w3.org/2000/svg">' +
+          '<ellipse cx="32" cy="54" rx="11" ry="22" transform="rotate(-18 32 54)" fill="#FFFDF9" stroke="#2B233D" stroke-width="3.2"/>' +
+          '<ellipse cx="92" cy="54" rx="11" ry="22" transform="rotate(18 92 54)" fill="#FFFDF9" stroke="#2B233D" stroke-width="3.2"/>' +
+          '<ellipse cx="62" cy="60" rx="34" ry="30" fill="#FFFFFF" stroke="#2B233D" stroke-width="3.4"/>' +
+          '<ellipse cx="40" cy="64" rx="6" ry="3.5" fill="#FFB3C6"/>' +
+          '<ellipse cx="84" cy="64" rx="6" ry="3.5" fill="#FFB3C6"/>' +
+          '<polygon points="62,28 50,21 50,35" fill="' + ribbonColor + '" stroke="#2B233D" stroke-width="2.2"/>' +
+          '<polygon points="62,28 74,21 74,35" fill="' + ribbonColor + '" stroke="#2B233D" stroke-width="2.2"/>' +
+          '<circle cx="62" cy="28" r="4" fill="#FFE066" stroke="#2B233D" stroke-width="2"/>' +
+          eyes + mouth + extra +
         '</svg>';
-
-      const moodLabels = {
-        HYPE: "MOOD // EXCITED (✧ω✧)♡",
-        COMFORT: "MOOD // HEALING (´；ω；`)",
-        HAPPY: "MOOD // CHILLING (U・x・U)"
-      };
-      document.getElementById("hud-pochi-mood").textContent = moodLabels[mood] || moodLabels.HAPPY;
     }
 
-    // 強化版亂碼偵測：能抓出 sdxaksop[d 這類夾雜符號或鍵盤亂敲字串
-    function isGibberishInput(text) {
-      const t = (text || "").trim();
-      if (!t) return true;
-      if (/[\u4e00-\u9fff\u3040-\u309F\u30A0-\u30FF]/.test(t)) return false;
-      // 檢查是否夾雜奇怪符號如 [ ] ; \ ` ~
-      if (/[\[\]\\;`~^|<>]/.test(t)) return true;
-      const letters = t.replace(/[^a-zA-Z]/g, "").toLowerCase();
-      if (!letters) return true;
-      if (letters.length >= 4 && !/[aeiouy]/.test(letters)) return true;
-      if (/(.)\1{2,}/.test(letters)) return true;
-      // 檢查母音比例過低（鍵盤亂敲常超過 75% 都是子音）
-      const vowels = (letters.match(/[aeiouy]/g) || []).length;
-      if (letters.length >= 5 && vowels / letters.length < 0.23) return true;
-      return false;
-    }
-
-    function hasJapaneseKana(text) {
-      return /[\u3040-\u309F\u30A0-\u30FF]/.test(text || "");
+    // ===== 雙語解析防重複核心邏輯 =====
+    function hasJapaneseKana(str) {
+      return /[\u3040-\u309F\u30A0-\u30FF]/.test(str || "");
     }
 
     function splitBilingualCleanly(rawText) {
-      let ans = (rawText || "").trim().replace(/^\[(HAPPY|HYPE|COMFORT)\]\s*/i, "");
+      const ans = (rawText || "").replace(/\n+/g, " ").trim();
       if (ans.includes("|||")) {
         let [p1, p2] = ans.split("|||").map(s => s.trim());
-        if (!hasJapaneseKana(p1) && hasJapaneseKana(p2)) [p1, p2] = [p2, p1];
-        return { jp: p1, zh: p2 };
+        // 若右邊才是日文、左邊是中文，自動互換確保左日右中
+        if (!hasJapaneseKana(p1) && hasJapaneseKana(p2)) {
+          [p1, p2] = [p2, p1];
+        }
+        // 若兩邊完全一樣或無第二段，不重複顯示兩遍
+        if (!p2 || p1 === p2) {
+          return {
+            jp: p1,
+            zh: "（這次 Pochi 直接用中文回覆你囉！(｡•ㅅ•｡)♡）",
+            isDuplicate: true
+          };
+        }
+        return { jp: p1, zh: p2, isDuplicate: false };
       }
-      const lines = ans.split(/\n+/).map(s => s.trim()).filter(Boolean);
-      const jpParts = lines.filter(hasJapaneseKana);
-      const zhParts = lines.filter(s => !hasJapaneseKana(s));
-      if (jpParts.length && zhParts.length) {
-        return { jp: jpParts.join(" "), zh: zhParts.join(" ") };
-      }
-      if (jpParts.length) {
-        return { jp: jpParts.join(" "), zh: "（ぽち正在努力翻譯中，再試一次看看喔！(｡•ㅅ•｡)）" };
-      }
-      return { jp: "わわっ、確認メッセージが届いたよ！(｡•ㅅ•｡)♡", zh: ans };
+      return {
+        jp: ans,
+        zh: hasJapaneseKana(ans)
+          ? "（系統提示：本次回覆未附帶中文翻譯）"
+          : "（這次 Pochi 直接用中文回覆你囉！(｡•ㅅ•｡)♡）",
+        isDuplicate: true
+      };
     }
 
-    function getFallbackReply(prompt, debugReason = "") {
-      const note = debugReason ? " [" + debugReason + "]" : "";
-      if (/累|難過|辛苦|治癒/.test(prompt)) {
-        return "今日もお疲れさま！" + appState.oshiName + "もきっと応援してるよ (´；ω；`)|||今天也辛苦了！" + appState.oshiName + "一定也在為你加油喔 (´；ω；`)" + note;
+    function appendChatLog(role, text) {
+      const logBox = document.getElementById("chat-history-log");
+      const line = document.createElement("div");
+      line.style.marginTop = "4px";
+      if (role === "YOU") {
+        line.style.color = "#2B233D";
+        line.style.fontWeight = "bold";
+        line.textContent = "YOU: " + text;
+      } else {
+        line.style.color = "#B83B6B";
+        line.textContent = "POCHI: " + text;
       }
-      if (/DM|泡泡|帥/.test(prompt)) {
-        return "えっ待って！！" + appState.oshiName + "最高すぎない！？(✧ω✧)♡|||咦等等！！" + appState.oshiName + "也太棒了吧！？(✧ω✧)♡" + note;
-      }
-      return "うんうん、わかるよ！今日も" + appState.oshiName + "と一緒に頑張ろうね (｡•ㅅ•｡)♡|||嗯嗯，我懂！今天也和" + appState.oshiName + "一起加油吧 (｡•ㅅ•｡)♡" + note;
-    }
-
-    async function callBackendPochi(userText) {
-      if (isGibberishInput(userText)) {
-        const silly = [
-          "えっ！？ぽちの頭がぐるぐる回ってるよ〜！もう一回教えて？(｡•ㅅ•｡)|||咦！？Pochi 的腦袋轉圈圈聽不懂啦～！可以再說一次嗎？(｡•ㅅ•｡)",
-          "ふにゃ？それって宇宙語かな？ぽちにはまだ難しいワン！(｡•ㅅ•｡)♡|||呼喵？那是宇宙語言嗎？對 Pochi 來說太難了汪！(｡•ㅅ•｡)♡",
-          "キーボードの上を猫ちゃんが歩いたの！？ぽちびっくりしちゃった！(✧ω✧)|||是有貓咪走過鍵盤嗎！？嚇了 Pochi 一大跳！(✧ω✧)"
-        ];
-        return silly[Math.floor(Date.now() / 1000) % silly.length];
-      }
-
-      const sysPrompt =
-        "あなたはユーザーの親友である子犬の妖精「ポチ」です。ユーザーの推しは「" + appState.oshiName + "」です。\n" +
-        "【会話のコツ】\n" +
-        "1. まずユーザーが言った具体的な出来事（仕事、試験、食事、写真、投稿など）にしっかり共感・反応してから、自然に推しの話につなげること。\n" +
-        "2. 出力形式は必ず「日本語の返事（1〜2文）|||繁体字中国語の翻訳（台湾の自然な口調）」の1行のみにする。\n" +
-        "【会話例】\n" +
-        "ユーザー：今天午餐吃了超好吃的拉麵！\n" +
-        "ポチ：ラーメンいいね！美味しいもの食べると元気出るよね、" + appState.oshiName + "もラーメン好きかな？(｡•ㅅ•｡)♡|||拉麵好棒喔！吃到美食就會充滿精神呢，" + appState.oshiName + "不知道喜不喜歡吃拉麵？(｡•ㅅ•｡)♡\n" +
-        "ユーザー：明天要期末考了好緊張\n" +
-        "ポチ：テスト前ってドキドキするよね…でも" + appState.oshiName + "パワーがついてるから絶対大丈夫だよ！(✧ω✧)♡|||考試前真的會好緊張對吧…但你有" + appState.oshiName + "的能量加持，絕對沒問題的！(✧ω✧)♡";
-
-      const messages = [{ role: "system", content: sysPrompt }];
-      appState.chatHistory.slice(-8).forEach(h => {
-        if (h.role && h.content) messages.push({ role: h.role, content: h.content });
-      });
-      messages.push({ role: "user", content: userText });
-
-      try {
-        const res = await fetch(WORKER_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
-            messages: messages,
-            max_tokens: 200,
-            temperature: 0.75
-          })
-        });
-        const rawText = await res.text();
-        let data = null;
-        try {
-          data = JSON.parse(rawText);
-        } catch (parseErr) {
-          // 若 Worker 直接回傳純文字而非 JSON
-          if (rawText && rawText.trim().length > 2 && !rawText.includes("<html")) {
-            const p = splitBilingualCleanly(rawText.trim());
-            return p.jp + "|||" + p.zh;
-          }
-          return getFallbackReply(userText, "非JSON回應");
-        }
-
-        // 自動相容各種 Worker 回傳格式（Groq 原生 choices / 自訂 reply / response / text）
-        const ans =
-          (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) ||
-          (data && (data.reply || data.response || data.text || data.content || data.output)) ||
-          "";
-
-        if (!ans) {
-          const errDetail = (data && data.error && (data.error.message || JSON.stringify(data.error))) || ("HTTP " + res.status + " 空回應");
-          return getFallbackReply(userText, errDetail);
-        }
-
-        const parsed = splitBilingualCleanly(ans);
-        return parsed.jp + "|||" + parsed.zh;
-      } catch (e) {
-        return getFallbackReply(userText, "連線異常: " + e.message);
-      }
+      logBox.appendChild(line);
+      logBox.scrollTop = logBox.scrollHeight;
     }
 
     function sendQuickPrompt(text) {
@@ -852,89 +759,122 @@
     }
 
     async function sendChat() {
-      const input = document.getElementById("pochi-chat-input");
-      const msg = input.value.trim();
-      if (!msg) return;
-      input.value = "";
-      playBeep(680, 0.06);
+      const inputEl = document.getElementById("pochi-chat-input");
+      const text = inputEl.value.trim();
+      if (!text) return;
 
-      const detectedMood = detectMoodFromUserText(msg);
-      document.getElementById("npc-jp-text").textContent = "ポチが考え中… (・ω・) ...";
+      playBeep(700, 0.06);
+      inputEl.value = "";
+      appendChatLog("YOU", text);
 
-      const raw = await callBackendPochi(msg);
-      const parsed = splitBilingualCleanly(raw);
+      const mood = detectMoodFromUserText(text);
+      document.getElementById("hud-pochi-mood").textContent = "MOOD // " + mood + " (U・x・U)";
+      renderPochiSvg(mood, true);
 
-      renderPochiSvg(detectedMood, true);
-      document.getElementById("npc-jp-text").innerHTML = parsed.jp + " <span>▼</span>";
-      document.getElementById("npc-zh-text").textContent = parsed.zh;
+      const jpEl = document.getElementById("npc-jp-text");
+      const zhEl = document.getElementById("npc-zh-text");
+      jpEl.innerHTML = "うーん、考え中だよ…(｡•ㅅ•｡) <span>▼</span>";
+      zhEl.textContent = "思考回覆中…";
 
-      appState.chatHistory.push({ role: "user", content: msg });
-      appState.chatHistory.push({ role: "assistant", content: parsed.jp + "|||" + parsed.zh });
+      const sysPrompt =
+        "あなたはユーザーのオタク友達「ポチ（Pochi）」です。ユーザーの推し（本命）の名前は「" + appState.oshiName + "」です。" +
+        "明るく親しみやすい口調で、可愛い顔文字（(✧ω✧)♡、(｡•ㅅ•｡)♡、(U・x・U) など）を使って返事をしてください。\n" +
+        "【絶対ルール】必ず以下の形式で出力すること：\n" +
+        "日本語の返事 ||| 台湾の繁体字中国語翻訳\n" +
+        "・左側は必ず自然な日本語のみ（中国語禁止）。\n" +
+        "・右側は左側の日本語を自然な台湾の繁体字中国語に翻訳したもののみ。\n" +
+        "・前置きや説明は一切書かないこと。";
 
-      const logBox = document.getElementById("chat-history-log");
-      logBox.innerHTML += "<div><b>YOU:</b> " + msg + '</div><div style="color:var(--theme-border); margin-bottom:6px;"><b>POCHI:</b> ' + parsed.jp + "（" + parsed.zh + "）</div>";
-      logBox.scrollTop = logBox.scrollHeight;
+      appState.chatHistory.push({ role: "user", content: text });
+      const recentMsgs = [
+        { role: "system", content: sysPrompt },
+        ...appState.chatHistory.slice(-8)
+      ];
+
+      try {
+        const res = await fetch(WORKER_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: recentMsgs, temperature: 0.8 })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data?.error?.message || ("HTTP " + res.status));
+        }
+
+        const rawReply = data.choices?.[0]?.message?.content || "";
+        appState.chatHistory.push({ role: "assistant", content: rawReply });
+
+        const parsed = splitBilingualCleanly(rawReply);
+        jpEl.innerHTML = parsed.jp + " <span>▼</span>";
+        zhEl.textContent = parsed.zh;
+
+        const logLine = parsed.isDuplicate ? parsed.jp : (parsed.jp + " （" + parsed.zh + "）");
+        appendChatLog("POCHI", logLine);
+        playBeep(880, 0.08);
+      } catch (err) {
+        const errJp = "えっ待って！！通信エラーみたい…！？(；ω；)";
+        const errZh = "連線發生小問題：[" + err.message + "]";
+        jpEl.innerHTML = errJp + " <span>▼</span>";
+        zhEl.textContent = errZh;
+        appendChatLog("POCHI", errJp + " （" + errZh + "）");
+      }
     }
 
-    // ==========================================
-    // MEMORY STUDIO
-    // ==========================================
+    // ===== MEMORY STUDIO =====
+    function showStudioToast() {
+      const t = document.getElementById("studio-saved-toast");
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 1500);
+    }
+
     function pickRandomOshiQuote(silent = false) {
-      if (!silent) playBeep(720, 0.07);
+      if (!silent) playBeep(740, 0.06);
       let idx = Math.floor(Math.random() * OSHI_QUOTES_DB.length);
       if (idx === appState.lastQuoteIdx && OSHI_QUOTES_DB.length > 1) {
         idx = (idx + 1) % OSHI_QUOTES_DB.length;
       }
       appState.lastQuoteIdx = idx;
-
       const item = OSHI_QUOTES_DB[idx];
-      const jpStr = item.jp.replace(/\{OSHI\}/g, appState.oshiName);
-      const zhStr = item.zh.replace(/\{OSHI\}/g, appState.oshiName);
-
-      appState.studioQuoteJp = jpStr;
-      appState.studioQuoteZh = zhStr;
+      appState.studioQuoteJp = item.jp.replace(/\{OSHI\}/g, appState.oshiName);
+      appState.studioQuoteZh = item.zh.replace(/\{OSHI\}/g, appState.oshiName);
+      appState.stampAngle = (Math.random() * 10 - 5);
 
       document.getElementById("studio-custom-text").value = "";
       document.getElementById("studio-quote-display").innerHTML =
-        '<div style="font-weight:bold; margin-bottom:4px;">' + jpStr + '</div>' +
-        '<div style="font-size:12px; color:#6B5B8C;">譯：' + zhStr + '</div>';
+        '<div style="font-weight:bold; margin-bottom:4px;">' + appState.studioQuoteJp + '</div>' +
+        '<div style="font-size:12px; color:#6B5B8C;">譯：' + appState.studioQuoteZh + '</div>';
 
+      if (!silent) showStudioToast();
       renderCollageCanvas();
-      if (!silent) {
-        const toast = document.getElementById("studio-saved-toast");
-        toast.textContent = "★ NEW QUOTE! // 已抽取新的推し應援語錄 ★";
-        toast.classList.remove("hidden");
-      }
     }
 
     function handleCustomQuoteInput(val) {
-      const text = val.trim();
-      if (text) {
-        appState.studioQuoteJp = text;
-        document.getElementById("studio-quote-display").innerHTML =
-          '<div style="font-weight:bold; margin-bottom:4px;">' + text + '</div>' +
-          '<div style="font-size:12px; color:#6B5B8C;">（已套用你的自訂卡片文字 ✎）</div>';
+      const trimmed = val.trim();
+      if (trimmed) {
+        appState.studioQuoteJp = trimmed;
+        appState.studioQuoteZh = "自訂應援小語 ✧";
       } else {
-        const idx = appState.lastQuoteIdx >= 0 ? appState.lastQuoteIdx : 0;
-        const item = OSHI_QUOTES_DB[idx];
-        appState.studioQuoteJp = item.jp.replace(/\{OSHI\}/g, appState.oshiName);
-        appState.studioQuoteZh = item.zh.replace(/\{OSHI\}/g, appState.oshiName);
-        document.getElementById("studio-quote-display").innerHTML =
-          '<div style="font-weight:bold; margin-bottom:4px;">' + appState.studioQuoteJp + '</div>' +
-          '<div style="font-size:12px; color:#6B5B8C;">譯：' + appState.studioQuoteZh + '</div>';
+        appState.studioQuoteJp = "君と過ごしたこの瞬間がずっと宝物だよ ✧";
+        appState.studioQuoteZh = "和你一起度過的這一刻永遠都是寶物 ✧";
       }
+      document.getElementById("studio-quote-display").innerHTML =
+        '<div style="font-weight:bold; margin-bottom:4px;">' + appState.studioQuoteJp + '</div>' +
+        '<div style="font-size:12px; color:#6B5B8C;">譯：' + appState.studioQuoteZh + '</div>';
+      showStudioToast();
       renderCollageCanvas();
     }
 
     function handleStudioUpload(e) {
-      const file = e.target.files && e.target.files[0];
+      const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
           appState.studioImageObj = img;
-          appState.stampAngle = [-7, -5, 4, 6][Math.floor(Math.random() * 4)];
+          playBeep(820, 0.08);
           renderCollageCanvas();
         };
         img.src = ev.target.result;
@@ -942,204 +882,119 @@
       reader.readAsDataURL(file);
     }
 
-    function extractDominantHex(img, fallback) {
+    function extractDominantColor(img) {
       try {
         const c = document.createElement("canvas");
-        c.width = 32; c.height = 32;
+        c.width = 24; c.height = 24;
         const ctx = c.getContext("2d");
-        ctx.drawImage(img, 0, 0, 32, 32);
-        const data = ctx.getImageData(0, 0, 32, 32).data;
-        let bestHex = fallback, bestScore = 0;
-        for (let i = 0; i < data.length; i += 16) {
-          const r = data[i], g = data[i+1], b = data[i+2];
-          const bright = (r + g + b) / 3;
-          const sat = Math.max(r, g, b) - Math.min(r, g, b);
-          if (bright > 50 && bright < 230 && sat > bestScore) {
-            bestScore = sat;
-            bestHex = "#" + r.toString(16).padStart(2,"0") + g.toString(16).padStart(2,"0") + b.toString(16).padStart(2,"0");
-          }
+        ctx.drawImage(img, 0, 0, 24, 24);
+        const d = ctx.getImageData(0, 0, 24, 24).data;
+        let r = 0, g = 0, b = 0, count = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          r += d[i]; g += d[i + 1]; b += d[i + 2]; count++;
         }
-        return bestHex;
-      } catch (e) { return fallback; }
-    }
-
-    function drawFittedImage(ctx, img, x, y, w, h, keepRatio, padColor = "#FFFDF9") {
-      ctx.fillStyle = padColor;
-      ctx.fillRect(x, y, w, h);
-      const iw = img.width, ih = img.height;
-      if (keepRatio) {
-        const scale = Math.min(w / iw, h / ih);
-        const nw = iw * scale, nh = ih * scale;
-        ctx.drawImage(img, x + (w - nw) / 2, y + (h - nh) / 2, nw, nh);
-      } else {
-        const scale = Math.max(w / iw, h / ih);
-        const sw = w / scale, sh = h / scale;
-        const sx = (iw - sw) / 2;
-        const sy = Math.max(0, (ih - sh) * 0.25);
-        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        return "rgb(" + Math.round(r / count) + "," + Math.round(g / count) + "," + Math.round(b / count) + ")";
+      } catch (e) {
+        return (THEMES[appState.themeKey] || THEMES.purple).main;
       }
-    }
-
-    function drawWrappedText(ctx, text, x, y, maxW, lineH) {
-      let line = "", row = 0;
-      for (const ch of text) {
-        const test = line + ch;
-        if (ctx.measureText(test).width > maxW && line) {
-          ctx.fillText(line, x, y + row * lineH);
-          line = ch;
-          row++;
-          if (row >= 3) return;
-        } else { line = test; }
-      }
-      if (line && row < 3) ctx.fillText(line, x, y + row * lineH);
     }
 
     function renderCollageCanvas() {
       const canvas = document.getElementById("collage-canvas");
+      if (!canvas) return;
       const ctx = canvas.getContext("2d");
-      const W = 720, H = 960;
+      const W = canvas.width, H = canvas.height;
       const tpl = document.getElementById("studio-template").value;
       const autoColor = document.getElementById("studio-auto-color").checked;
       const keepRatio = document.getElementById("studio-keep-ratio").checked;
-      const baseHex = (THEMES[appState.themeKey] || THEMES.purple).main;
-      const accent = (autoColor && appState.studioImageObj) ? extractDominantHex(appState.studioImageObj, baseHex) : baseHex;
-      const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, ".");
+
+      const theme = THEMES[appState.themeKey] || THEMES.purple;
+      const accent = (autoColor && appState.studioImageObj) ? extractDominantColor(appState.studioImageObj) : theme.main;
 
       ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = tpl === "note" ? "#FFFDF7" : theme.light;
+      ctx.fillRect(0, 0, W, H);
 
-      if (tpl === "y2k") {
-        const grad = ctx.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, "#4A6FA5");
-        grad.addColorStop(1, "#9BB7D4");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-
-        ctx.fillStyle = "#FFFDF5";
-        ctx.strokeStyle = "#2B233D";
-        ctx.lineWidth = 4;
-        ctx.fillRect(65, 60, 590, 180);
-        ctx.strokeRect(65, 60, 590, 180);
-
-        ctx.fillStyle = accent;
-        ctx.font = "bold 20px 'DotGothic16', monospace";
-        ctx.fillText("DATE // " + todayStr + "   ★ " + appState.oshiName, 90, 98);
-        ctx.fillStyle = "#2B233D";
-        ctx.font = "24px 'DotGothic16', monospace";
-        drawWrappedText(ctx, appState.studioQuoteJp, 90, 142, 540, 36);
-
-        ctx.fillStyle = "#233554";
-        ctx.fillRect(165, 285, 410, 610);
-        ctx.fillStyle = "#E4E7EC";
-        ctx.fillRect(155, 275, 410, 610);
-        ctx.strokeRect(155, 275, 410, 610);
-        ctx.fillStyle = "#555";
-        ctx.font = "18px 'Silkscreen', monospace";
-        ctx.fillText("OSHI PHONE", 295, 305);
-
-        if (appState.studioImageObj) {
-          drawFittedImage(ctx, appState.studioImageObj, 187, 322, 346, 330, keepRatio, "#1E272E");
-        } else {
-          ctx.fillStyle = "#2B233D";
-          ctx.fillRect(187, 322, 346, 330);
-          ctx.fillStyle = "#FFF";
-          ctx.fillText("UPLOAD PHOTO [ + ]", 265, 490);
-        }
-        ctx.strokeRect(187, 322, 346, 330);
-
-        const keys = ["1 わ", "2 ABC", "3 DEF", "4 GHI", "5 JKL", "6 MNO", "7 PQRS", "8 TUV", "9 WXYZ", "* +", "0 ♡", "# ♪"];
-        keys.forEach((k, i) => {
-          const r = Math.floor(i / 3), c = i % 3;
-          const bx = 195 + c * 112, by = 675 + r * 46;
-          ctx.fillStyle = "#2F3640";
-          ctx.fillRect(bx, by, 98, 36);
-          ctx.fillStyle = "#FFF";
-          ctx.font = "16px 'DotGothic16', monospace";
-          ctx.fillText(k, bx + 16, by + 24);
-        });
-      } else if (tpl === "note") {
-        ctx.fillStyle = "#FFF8FB";
-        ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = accent;
-        for (let x = 30; x < W; x += 60) {
-          for (let y = 30; y < H; y += 60) {
-            ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-        ctx.fillStyle = "#D8D0D5"; ctx.fillRect(68, 83, 600, 810);
-        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(60, 75, 600, 810);
-        ctx.strokeStyle = "#2B233D"; ctx.lineWidth = 4; ctx.strokeRect(60, 75, 600, 810);
-
-        ctx.fillStyle = "#2B233D";
-        ctx.font = "bold 30px 'DotGothic16', monospace";
-        ctx.fillText("★ " + appState.oshiName + " 現場レポ", 95, 135);
-
-        if (appState.studioImageObj) {
-          drawFittedImage(ctx, appState.studioImageObj, 110, 175, 500, 440, keepRatio);
-        } else {
-          ctx.fillStyle = "#EFEFEF"; ctx.fillRect(110, 175, 500, 440);
-        }
-        ctx.strokeRect(110, 175, 500, 440);
-
-        ctx.fillStyle = "#2B233D";
-        ctx.font = "24px 'DotGothic16', monospace";
-        drawWrappedText(ctx, appState.studioQuoteJp, 110, 665, 500, 42);
-      } else {
-        ctx.fillStyle = accent;
-        ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = "rgba(255,255,255,0.45)";
-        ctx.lineWidth = 1;
+      if (tpl === "note") {
+        ctx.strokeStyle = "#E4DDF2";
+        ctx.lineWidth = 2;
         for (let x = 0; x < W; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
         for (let y = 0; y < H; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-
-        ctx.fillStyle = "#2B233D"; ctx.fillRect(87, 82, 570, 815);
-        ctx.fillStyle = "#FFFDF9"; ctx.fillRect(75, 70, 570, 815);
-        ctx.strokeStyle = "#2B233D"; ctx.lineWidth = 4; ctx.strokeRect(75, 70, 570, 815);
-
-        if (appState.studioImageObj) {
-          drawFittedImage(ctx, appState.studioImageObj, 115, 115, 490, 490, keepRatio);
-        } else {
-          ctx.fillStyle = "#EFEFEF"; ctx.fillRect(115, 115, 490, 490);
-        }
-        ctx.strokeRect(115, 115, 490, 490);
-
-        ctx.fillStyle = accent;
-        ctx.font = "bold 20px 'DotGothic16', monospace";
-        ctx.fillText("#" + appState.oshiName + "  |  " + todayStr, 120, 645);
-        ctx.fillStyle = "#2B233D";
-        ctx.font = "24px 'DotGothic16', monospace";
-        drawWrappedText(ctx, appState.studioQuoteJp, 120, 690, 470, 40);
       }
 
-      ctx.save();
-      ctx.translate(530, 125);
-      ctx.rotate((appState.stampAngle * Math.PI) / 180);
-      ctx.fillStyle = "rgba(255, 253, 249, 0.92)";
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 3;
-      ctx.fillRect(-95, -32, 190, 64);
-      ctx.strokeRect(-95, -32, 190, 64);
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(20, 20, W - 40, H - 40);
+
+      // 頂部標題
       ctx.fillStyle = accent;
-      ctx.font = "bold 14px 'Silkscreen', monospace";
-      ctx.fillText("OSHI ARCHIVE", -80, -6);
+      ctx.fillRect(42, 42, W - 84, 58);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 26px 'DotGothic16', monospace";
+      ctx.fillText("♡ OSHI_BOX // " + appState.oshiName, 62, 80);
+
+      // 照片框區域
+      const px = 60, py = 126, pw = W - 120, ph = 560;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(px - 10, py - 10, pw + 20, ph + 20);
+      ctx.strokeStyle = "#2B233D";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(px - 10, py - 10, pw + 20, ph + 20);
+
+      if (appState.studioImageObj) {
+        const img = appState.studioImageObj;
+        if (keepRatio) {
+          const ratio = Math.min(pw / img.width, ph / img.height);
+          const dw = img.width * ratio, dh = img.height * ratio;
+          ctx.drawImage(img, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+        } else {
+          const ratio = Math.max(pw / img.width, ph / img.height);
+          const sw = pw / ratio, sh = ph / ratio;
+          ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, px, py, pw, ph);
+        }
+      } else {
+        ctx.fillStyle = "#EFEBF8";
+        ctx.fillRect(px, py, pw, ph);
+        ctx.fillStyle = "#7A6E94";
+        ctx.font = "24px 'DotGothic16', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("請從左側上傳本命照片 (｡•ㅅ•｡)♡", W / 2, py + ph / 2);
+        ctx.textAlign = "left";
+      }
+
+      // 底部語錄區
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(50, 725, W - 100, 175);
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(50, 725, W - 100, 175);
+
       ctx.fillStyle = "#2B233D";
-      ctx.font = "16px 'DotGothic16', monospace";
-      ctx.fillText(todayStr, -80, 18);
-      ctx.restore();
+      ctx.font = "bold 25px 'DotGothic16', monospace";
+      const quote = appState.studioQuoteJp || "";
+      if (quote.length > 22) {
+        ctx.fillText(quote.slice(0, 22), 74, 780);
+        ctx.fillText(quote.slice(22, 44), 74, 818);
+      } else {
+        ctx.fillText(quote, 74, 792);
+      }
+
+      ctx.fillStyle = "#7A6E94";
+      ctx.font = "18px 'DotGothic16', monospace";
+      const todayStr = new Date().toISOString().slice(0, 10);
+      ctx.fillText("DATE: " + todayStr + "   ★ ARCHIVED BY POCHI", 74, 875);
     }
 
     function downloadCanvas(canvasId, filename) {
-      playBeep(760, 0.08);
+      playBeep(880, 0.08);
+      const canvas = document.getElementById(canvasId);
       const link = document.createElement("a");
       link.download = filename;
-      link.href = document.getElementById(canvasId).toDataURL("image/png");
+      link.href = canvas.toDataURL("image/png");
       link.click();
     }
 
-    // ==========================================
-    // MEMORY CALENDAR
-    // ==========================================
-    let selectedDateKey = "";
-
+    // ===== MEMORY CALENDAR =====
     function initCalendarControls() {
       const now = new Date();
       const yEl = document.getElementById("cal-year");
@@ -1147,174 +1002,183 @@
       const dEl = document.getElementById("cal-day");
 
       yEl.value = now.getFullYear();
-      mEl.innerHTML = Array.from({ length: 12 }, (_, i) => '<option value="' + (i+1) + '" ' + (i+1===now.getMonth()+1?'selected':'') + '>' + (i+1) + '月</option>').join("");
-      dEl.innerHTML = Array.from({ length: 31 }, (_, i) => '<option value="' + (i+1) + '" ' + (i+1===now.getDate()?'selected':'') + '>' + (i+1) + '日</option>').join("");
-      selectedDateKey = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
+      mEl.innerHTML = "";
+      for (let m = 1; m <= 12; m++) {
+        const opt = document.createElement("option");
+        opt.value = m; opt.textContent = m + "月";
+        if (m === now.getMonth() + 1) opt.selected = true;
+        mEl.appendChild(opt);
+      }
+      dEl.innerHTML = "";
+      for (let d = 1; d <= 31; d++) {
+        const opt = document.createElement("option");
+        opt.value = d; opt.textContent = d + "日";
+        if (d === now.getDate()) opt.selected = true;
+        dEl.appendChild(opt);
+      }
+      appState.selectedDateKey = formatDateKey(now.getFullYear(), now.getMonth() + 1, now.getDate());
     }
 
-    function renderAchievements() {
-      const keys = Object.keys(appState.calData).filter(k => appState.calData[k] && appState.calData[k].length > 0).sort();
-      const total = keys.reduce((acc, k) => acc + appState.calData[k].length, 0);
+    function formatDateKey(y, m, d) {
+      return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    }
 
-      let maxStreak = 0, curr = 0, prev = null;
-      for (const k of keys) {
-        const dt = new Date(k);
-        if (prev && (dt - prev) / 86400000 === 1) curr++;
-        else curr = 1;
-        maxStreak = Math.max(maxStreak, curr);
-        prev = dt;
-      }
+    function updateAchievements() {
+      const allKeys = Object.keys(appState.calData);
+      let totalPhotos = 0;
+      allKeys.forEach(k => { totalPhotos += (appState.calData[k] || []).length; });
+      const activeDays = allKeys.filter(k => (appState.calData[k] || []).length > 0).length;
 
       const list = [
-        { code: "FIRST MEMORY", desc: "初次收藏照片", ok: total >= 1, prog: Math.min(total,1) + "/1" },
-        { code: "7 DAYS OF LOVE", desc: "連續七天紀錄", ok: maxStreak >= 7, prog: Math.min(maxStreak,7) + "/7d" },
-        { code: "MEMORY COLLECTOR", desc: "累積 30 張珍藏", ok: total >= 30, prog: Math.min(total,30) + "/30" }
+        { title: "★ 初次收藏", desc: "上傳第 1 張推し回憶", ok: totalPhotos >= 1 },
+        { title: "♡ 連續應援", desc: "累積 3 天以上回憶紀錄", ok: activeDays >= 3 },
+        { title: "✧ 閃亮收藏家", desc: "累積 10 張以上本命美照", ok: totalPhotos >= 10 }
       ];
 
       document.getElementById("achievement-bar").innerHTML = list.map(a =>
-        '<div class="ach-card ' + (a.ok ? 'unlocked' : '') + '">' +
-          '<div style="font-weight:bold;">' + (a.ok ? '[ ★ UNLOCKED ]' : '[ LOCKED ]') + ' ' + a.code + '</div>' +
-          '<div>' + a.desc + ' (' + a.prog + ')</div>' +
+        '<div class="ach-card ' + (a.ok ? "unlocked" : "") + '">' +
+          '<strong>' + a.title + '</strong><br>' + a.desc +
         '</div>'
       ).join("");
     }
 
     function renderCalendarGrid() {
-      renderAchievements();
-      const year = parseInt(document.getElementById("cal-year").value) || new Date().getFullYear();
-      const month = parseInt(document.getElementById("cal-month").value) || (new Date().getMonth() + 1);
-      document.getElementById("cal-wall-heading").textContent = "[ GALLERY WALL ] " + year + "." + String(month).padStart(2,"0") + " // " + appState.oshiName;
+      updateAchievements();
+      const y = parseInt(document.getElementById("cal-year").value, 10) || new Date().getFullYear();
+      const m = parseInt(document.getElementById("cal-month").value, 10) || (new Date().getMonth() + 1);
+      document.getElementById("cal-wall-heading").textContent = "[ GALLERY WALL // " + y + "." + String(m).padStart(2, "0") + " ]";
 
-      const firstDay = new Date(year, month - 1, 1).getDay();
-      const daysInMonth = new Date(year, month, 0).getDate();
-      const weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-
-      let html = weekdays.map(w => '<div style="font-size:12px; font-weight:bold; padding:4px 0; color:' + (w==='SUN'?'#E84393':'var(--ink)') + ';">' + w + '</div>').join("");
-      for (let i = 0; i < firstDay; i++) {
-        html += '<div style="aspect-ratio:1/1; background:#EFEBF8; opacity:0.5;"></div>';
-      }
+      const grid = document.getElementById("calendar-grid-container");
+      grid.innerHTML = "";
+      const daysInMonth = new Date(y, m, 0).getDate();
 
       for (let d = 1; d <= daysInMonth; d++) {
-        const key = year + "-" + String(month).padStart(2,"0") + "-" + String(d).padStart(2,"0");
+        const key = formatDateKey(y, m, d);
         const items = appState.calData[key] || [];
-        const isSel = key === selectedDateKey ? "selected" : "";
+        const cell = document.createElement("div");
+        cell.className = "cal-cell" + (items.length ? " has-photo" : "") + (appState.selectedDateKey === key ? " selected" : "");
+        cell.onclick = () => {
+          playBeep(640, 0.05);
+          appState.selectedDateKey = key;
+          document.getElementById("cal-day").value = d;
+          renderCalendarGrid();
+        };
+
+        let inner = '<span class="cal-day-num">' + d + '</span>';
         if (items.length > 0) {
-          const badge = items.length > 1 ? '<span class="cal-count-badge">+' + (items.length - 1) + '</span>' : "";
-          html += '<div class="cal-cell has-photo ' + isSel + '" onclick="selectCalendarDay(' + d + ')">' +
-            '<img src="' + items[0].img + '" />' +
-            '<span class="cal-day-num">' + d + '</span>' + badge +
-          '</div>';
-        } else {
-          html += '<div class="cal-cell ' + isSel + '" onclick="selectCalendarDay(' + d + ')"><span>' + d + '</span></div>';
+          inner += '<img src="' + items[items.length - 1].img + '" alt="" />';
+          if (items.length > 1) inner += '<span class="cal-count-badge">+' + items.length + '</span>';
         }
+        cell.innerHTML = inner;
+        grid.appendChild(cell);
       }
-      document.getElementById("calendar-grid-container").innerHTML = html;
+
       renderDayAlbum();
     }
 
-    function selectCalendarDay(day) {
-      playBeep(600, 0.04);
-      const year = parseInt(document.getElementById("cal-year").value);
-      const month = parseInt(document.getElementById("cal-month").value);
-      document.getElementById("cal-day").value = day;
-      selectedDateKey = year + "-" + String(month).padStart(2,"0") + "-" + String(day).padStart(2,"0");
-      renderCalendarGrid();
-    }
-
     function renderDayAlbum() {
-      const items = appState.calData[selectedDateKey] || [];
-      document.getElementById("day-album-title").textContent = "[ DAY ALBUM ] " + selectedDateKey + " (" + items.length + "張)";
-      document.getElementById("day-album-thumbs").innerHTML = items.map(x => '<img src="' + x.img + '" title="' + (x.note || '') + '" />').join("");
+      const key = appState.selectedDateKey;
+      const items = appState.calData[key] || [];
+      document.getElementById("day-album-title").textContent = "[ DAY ALBUM // " + key + " ] (" + items.length + " 張)";
+      const box = document.getElementById("day-album-thumbs");
+      if (!items.length) {
+        box.innerHTML = '<div style="font-size:12px; color:#7A6E94; grid-column:1/-1;">這一天還沒有照片喔～快選一張收藏吧！</div>';
+        return;
+      }
+      box.innerHTML = items.map(it =>
+        '<div><img src="' + it.img + '" title="' + (it.note || "") + '" /><div style="font-size:11px; margin-top:2px;">' + (it.note || "♡") + '</div></div>'
+      ).join("");
     }
 
     function addCalendarPhoto() {
-      const file = document.getElementById("cal-file-input").files && document.getElementById("cal-file-input").files[0];
+      const fileInput = document.getElementById("cal-file-input");
+      const file = fileInput.files?.[0];
       if (!file) {
-        document.getElementById("cal-pochi-praise").textContent = "(U・x・U) 請先選擇一張照片再加入日曆喔！(｡•ㅅ•｡)";
+        alert("請先選擇一張要收藏的照片喔！");
         return;
       }
-      playBeep(740, 0.08);
+      const y = parseInt(document.getElementById("cal-year").value, 10);
+      const m = parseInt(document.getElementById("cal-month").value, 10);
+      const d = parseInt(document.getElementById("cal-day").value, 10);
       const note = document.getElementById("cal-note-input").value.trim();
+      const key = formatDateKey(y, m, d);
+
       const reader = new FileReader();
       reader.onload = ev => {
-        const img = new Image();
-        img.onload = async () => {
-          const c = document.createElement("canvas");
-          const scale = Math.min(1, 360 / Math.max(img.width, img.height));
-          c.width = img.width * scale;
-          c.height = img.height * scale;
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          const dataUrl = c.toDataURL("image/jpeg", 0.8);
-
-          if (!appState.calData[selectedDateKey]) appState.calData[selectedDateKey] = [];
-          appState.calData[selectedDateKey].push({ img: dataUrl, note: note });
+        if (!appState.calData[key]) appState.calData[key] = [];
+        appState.calData[key].push({ img: ev.target.result, note: note });
+        try {
           localStorage.setItem("oshi_cal_data", JSON.stringify(appState.calData));
-
-          document.getElementById("cal-file-input").value = "";
-          document.getElementById("cal-note-input").value = "";
-          renderCalendarGrid();
-
-          const raw = await callBackendPochi("剛把本命「" + appState.oshiName + "」的照片貼進追星日曆裡了，備註是：" + (note || "超棒的一天"));
-          const parsed = splitBilingualCleanly(raw);
-          document.getElementById("cal-pochi-praise").innerHTML =
-            '<div>(U・x・U) ' + parsed.jp + '</div>' +
-            '<details style="margin-top:6px; cursor:pointer;">' +
-              '<summary style="font-size:12px; color:var(--theme-border);">[ ▸ 查看中文翻譯 ]</summary>' +
-              '<div style="margin-top:4px; font-size:13px; color:#5A4D75;">' + parsed.zh + '</div>' +
-            '</details>';
-        };
-        img.src = ev.target.result;
+        } catch (e) {
+          alert("瀏覽器儲存空間已滿，建議先下載月曆海報保存！");
+        }
+        appState.selectedDateKey = key;
+        fileInput.value = "";
+        document.getElementById("cal-note-input").value = "";
+        document.getElementById("cal-pochi-praise").textContent =
+          "わあ〜！！" + key + " の思い出を保存したよ！最高すぎる！(✧ω✧)♡";
+        playBeep(880, 0.08);
+        renderCalendarGrid();
       };
       reader.readAsDataURL(file);
     }
 
-    async function exportMonthlyPoster() {
-      playBeep(780, 0.09);
-      const year = parseInt(document.getElementById("cal-year").value);
-      const month = parseInt(document.getElementById("cal-month").value);
-      const firstDay = new Date(year, month - 1, 1).getDay();
-      const daysInMonth = new Date(year, month, 0).getDate();
-      const accent = (THEMES[appState.themeKey] || THEMES.purple).main;
-
+    function exportMonthlyPoster() {
+      const y = parseInt(document.getElementById("cal-year").value, 10);
+      const m = parseInt(document.getElementById("cal-month").value, 10);
       const canvas = document.getElementById("poster-canvas");
       const ctx = canvas.getContext("2d");
-      const W = 900, H = 840;
-      ctx.fillStyle = "#FFFDF9";
-      ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = accent; ctx.lineWidth = 10; ctx.strokeRect(10, 10, W - 20, H - 20);
-      ctx.strokeStyle = "#2B233D"; ctx.lineWidth = 3; ctx.strokeRect(20, 20, W - 40, H - 40);
+      const theme = THEMES[appState.themeKey] || THEMES.purple;
 
-      ctx.fillStyle = "#2B233D";
-      ctx.font = "bold 32px 'Silkscreen', 'DotGothic16', monospace";
-      ctx.fillText(year + "." + String(month).padStart(2,"0") + "  " + appState.oshiName + " MEMORIES", 45, 68);
+      ctx.fillStyle = theme.light;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
 
-      const cell = 110, gap = 10, startX = 45, startY = 105;
+      ctx.fillStyle = theme.main;
+      ctx.fillRect(36, 36, canvas.width - 72, 64);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 28px 'DotGothic16', monospace";
+      ctx.fillText("♡ " + appState.oshiName + " MEMORY POSTER // " + y + "." + String(m).padStart(2, "0"), 56, 78);
+
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const cols = 7, cellW = 112, cellH = 112, startX = 46, startY = 125;
+      let loaded = 0, totalImgs = 0;
+
       for (let d = 1; d <= daysInMonth; d++) {
-        const idx = firstDay + d - 1;
-        const r = Math.floor(idx / 7), c = idx % 7;
-        const x = startX + c * (cell + gap), y = startY + r * (cell + gap);
-        const key = year + "-" + String(month).padStart(2,"0") + "-" + String(d).padStart(2,"0");
+        const key = formatDateKey(y, m, d);
         const items = appState.calData[key] || [];
+        const col = (d - 1) % cols, row = Math.floor((d - 1) / cols);
+        const x = startX + col * (cellW + 8), yPos = startY + row * (cellH + 8);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(x, yPos, cellW, cellH);
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, yPos, cellW, cellH);
 
         if (items.length > 0) {
-          const im = new Image();
-          im.src = items[0].img;
-          await new Promise(res => { im.onload = res; im.onerror = res; });
-          drawFittedImage(ctx, im, x, y, cell, cell, false);
-          ctx.strokeStyle = "#2B233D"; ctx.lineWidth = 3; ctx.strokeRect(x, y, cell, cell);
+          totalImgs++;
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, x + 2, yPos + 2, cellW - 4, cellH - 4);
+            ctx.fillStyle = "rgba(255,255,255,0.88)";
+            ctx.fillRect(x + 4, yPos + 4, 28, 20);
+            ctx.fillStyle = "#2B233D";
+            ctx.font = "bold 14px monospace";
+            ctx.fillText(String(d), x + 8, yPos + 19);
+            loaded++;
+            if (loaded === totalImgs) downloadCanvas("poster-canvas", "oshi_poster_" + y + "_" + m + ".png");
+          };
+          img.src = items[items.length - 1].img;
         } else {
-          ctx.fillStyle = "#F5F2FA"; ctx.fillRect(x, y, cell, cell);
-          ctx.strokeStyle = "#CCCCCC"; ctx.lineWidth = 2; ctx.strokeRect(x, y, cell, cell);
+          ctx.fillStyle = "#8C7FA6";
+          ctx.font = "14px monospace";
+          ctx.fillText(String(d), x + 8, yPos + 20);
         }
-        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(x + 4, y + 4, 28, 20);
-        ctx.fillStyle = "#2B233D"; ctx.font = "14px 'DotGothic16', monospace";
-        ctx.fillText(String(d), x + 8, y + 19);
       }
-
-      ctx.fillStyle = accent;
-      ctx.font = "bold 20px 'DotGothic16', monospace";
-      ctx.fillText("♡ 今月も " + appState.oshiName + " が大好きでした！ — POCHI (U・x・U)", 45, H - 40);
-      downloadCanvas("poster-canvas", appState.oshiName + "_" + year + "_" + month + "_memories.png");
+      if (totalImgs === 0) downloadCanvas("poster-canvas", "oshi_poster_" + y + "_" + m + ".png");
     }
 
     applyTheme(appState.themeKey);
